@@ -1,0 +1,21 @@
+# Large Calgary GTFS feeds and realtime protobuf
+data/raw/gtfs/*.txt
+data/raw/*.zip
+data/raw/*.pb
+
+# Python
+node_modules
+.venv
+__pycache__
+
+# Next.js
+.next
+
+# Generated data
+data/ct.db
+data/ct.db-shm
+data/ct.db-wal
+exports/
+
+# Python packaging artifacts
+*.egg-info/

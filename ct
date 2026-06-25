@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+# Run ct CLI from repo root — always uses .venv.
+set -euo pipefail
+cd "$(dirname "$0")"
+
+if [[ ! -d .venv ]]; then
+  echo "Creating .venv..."
+  make init
+fi
+
+if [[ ! -x .venv/bin/ct ]]; then
+  echo "Installing ct CLI..."
+  .venv/bin/pip install -q -e packages/core -e apps/api -e apps/cli
+fi
+
+exec .venv/bin/ct "$@"

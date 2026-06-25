@@ -1,0 +1,4 @@
+# Shell scripts must use LF line endings on Linux
+*.sh text eol=lf
+serve text eol=lf
+ct text eol=lf

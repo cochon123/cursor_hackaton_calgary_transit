@@ -1,0 +1,49 @@
+{
+  "agency": "Calgary Transit",
+  "timezone": "America/Edmonton",
+  "snapshot_date": "2026-06-16",
+  "datasets": [
+    {
+      "id": "gtfs-static",
+      "format": "GTFS",
+      "path": "data/raw/gtfs/",
+      "archive": "data/raw/calgary-transit-gtfs.zip",
+      "source_url": "https://data.calgary.ca/download/npk7-z3bj/application/zip",
+      "stats": {
+        "routes": 415,
+        "stops": 6174,
+        "trips": 109749,
+        "stop_times": 3680720,
+        "shape_points": 383166
+      }
+    },
+    {
+      "id": "gtfs-rt-vehicles",
+      "format": "GTFS-RT protobuf",
+      "path": "data/raw/gtfs-rt-vehicle-positions.pb",
+      "source_url": "https://data.calgary.ca/download/am7c-qe3u/application/octet-stream",
+      "refresh_seconds": 30
+    },
+    {
+      "id": "gtfs-rt-trip-updates",
+      "format": "GTFS-RT protobuf",
+      "path": "data/raw/gtfs-rt-trip-updates.pb",
+      "source_url": "https://data.calgary.ca/download/gs4m-mdc2/application/octet-stream"
+    },
+    {
+      "id": "gtfs-rt-alerts",
+      "format": "GTFS-RT protobuf",
+      "path": "data/raw/gtfs-rt-alerts.pb",
+      "source_url": "https://data.calgary.ca/download/jhgn-ynqj/application/octet-stream"
+    },
+    {
+      "id": "ridership-monthly",
+      "format": "CSV",
+      "path": "data/raw/ridership.csv",
+      "source_url": "https://data.calgary.ca/resource/iema-jbc4.csv",
+      "notes": "Monthly aggregates 2005-present; bus vs CTrain split"
+    }
+  ],
+  "license": "Open Government Licence – City of Calgary",
+  "attribution": "Contains information licensed under the Open Government Licence – City of Calgary."
+}

@@ -1,0 +1,10 @@
+{
+  "patches": [
+    {
+      "op": "multiply_frequency",
+      "route_short_name": "300",
+      "factor": 1.5,
+      "days": ["weekday"]
+    }
+  ]
+}

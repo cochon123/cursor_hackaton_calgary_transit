@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ct-core"
+version = "0.1.0"
+description = "Shared GTFS models and logic for Calgary Transit Agent Design Tool"
+requires-python = ">=3.11"
+dependencies = [
+    "pandas>=2.0",
+    "sqlalchemy>=2.0",
+    "shapely>=2.0",
+    "gtfs-realtime-bindings>=1.0",
+    "pydantic>=2.0",
+]
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["ct_core*"]

@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+# Start API from repo root — always uses .venv, never system uvicorn.
+set -euo pipefail
+cd "$(dirname "$0")"
+
+if [[ ! -d .venv ]]; then
+  echo "Creating .venv..."
+  make init
+fi
+
+if ! .venv/bin/python -c "import ct_api" 2>/dev/null; then
+  echo "Installing packages into .venv..."
+  .venv/bin/pip install -q -e packages/core -e apps/api -e apps/cli
+fi
+
+echo "→ http://127.0.0.1:${API_PORT:-8000}"
+exec .venv/bin/uvicorn ct_api.main:app --reload --port "${API_PORT:-8000}" --host 127.0.0.1
