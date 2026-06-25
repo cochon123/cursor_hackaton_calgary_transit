@@ -50,15 +50,18 @@ function normalizeVehicles(data: VehicleResponse | Vehicle[] | unknown): Vehicle
   const payload = data as VehicleResponse;
 
   if (payload.vehicles?.length) {
-    return payload.vehicles.map((v, index) => ({
-      id: String(v.id ?? v.vehicle_id ?? index),
-      route_id: v.route_id,
-      route_short_name: v.route_short_name,
-      latitude: Number(v.latitude ?? v.lat ?? 0),
-      longitude: Number(v.longitude ?? v.lon ?? 0),
-      bearing: v.bearing,
-      delay_seconds: v.delay_seconds,
-    }));
+    return payload.vehicles.map((v, index) => {
+      const raw = v as Vehicle & { lat?: number; lon?: number };
+      return {
+        id: String(raw.id ?? raw.vehicle_id ?? index),
+        route_id: raw.route_id,
+        route_short_name: raw.route_short_name,
+        latitude: Number(raw.latitude ?? raw.lat ?? 0),
+        longitude: Number(raw.longitude ?? raw.lon ?? 0),
+        bearing: raw.bearing,
+        delay_seconds: raw.delay_seconds,
+      };
+    });
   }
 
   if (payload.features?.length) {

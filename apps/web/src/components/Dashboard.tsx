@@ -3,11 +3,10 @@
 import { useMemo } from "react";
 import type { Layer } from "@deck.gl/core";
 import { useTransit } from "@/context/TransitContext";
-import { Header } from "@/components/ui/Header";
-import { StatsSidebar } from "@/components/ui/StatsSidebar";
-import { ScenarioSwitcher } from "@/components/ui/ScenarioSwitcher";
-import { LayerControls } from "@/components/ui/LayerControls";
-import { FrequencyPanel } from "@/components/ui/FrequencyPanel";
+import { useAgent } from "@/context/AgentContext";
+import { ControlSidebar } from "@/components/ui/ControlSidebar";
+import { ChatDock } from "@/components/agent/ChatDock";
+import { AgentPanel } from "@/components/agent/AgentPanel";
 import { TransitMap } from "@/components/map/TransitMap";
 import { SplitView } from "@/components/map/SplitView";
 import {
@@ -30,20 +29,24 @@ export function Dashboard() {
     baselineRoutes,
     stops,
     scheduleVehicles,
-    scheduleLoading,
-    simTimeLabel,
-    schedulePlaying,
-    pauseSchedule,
-    playSchedule,
-    resetSchedule,
     frequency,
     diff,
     activeScenarioId,
     loading,
     highlightedRoute,
     flyTo,
-    agentNotice,
   } = useTransit();
+
+  const { splitActive, mockDiffFeatures } = useAgent();
+
+  const agentSplit = splitActive && mockDiffFeatures.length > 0;
+  const scenarioSplit =
+    splitView && activeScenarioId !== BASELINE_SCENARIO_ID && !agentSplit;
+
+  const diffFeatures = useMemo(
+    () => (agentSplit ? mockDiffFeatures : (diff?.features ?? [])),
+    [agentSplit, mockDiffFeatures, diff?.features]
+  );
 
   const baseMapLayers = useMemo(() => {
     const layers: Layer[] = [];
@@ -61,10 +64,11 @@ export function Dashboard() {
 
     if (
       showDiffOverlay &&
-      diff?.features?.length &&
+      diffFeatures.length &&
+      !agentSplit &&
       activeScenarioId !== BASELINE_SCENARIO_ID
     ) {
-      layers.push(...createScenarioDiffLayers(diff.features, "proposed"));
+      layers.push(...createScenarioDiffLayers(diffFeatures, "proposed"));
     }
 
     return layers;
@@ -75,9 +79,10 @@ export function Dashboard() {
     showFrequency,
     frequency,
     showDiffOverlay,
-    diff,
+    diffFeatures,
     activeScenarioId,
     highlightedRoute,
+    agentSplit,
   ]);
 
   const vehicleLayers = useMemo(() => {
@@ -90,101 +95,48 @@ export function Dashboard() {
     [baseMapLayers, vehicleLayers]
   );
 
-  const diffFeatures = diff?.features ?? [];
+  const baselineForSplit = baselineRoutes.length ? baselineRoutes : routes;
 
   return (
-    <div className="flex h-screen flex-col" style={{ background: "var(--background)", color: "var(--foreground)" }}>
-      <Header />
-
-      <div className="flex min-h-0 flex-1">
-        <StatsSidebar />
-
-        <div className="flex min-w-0 flex-1 flex-col">
-          <div className="relative min-h-0 flex-1">
-            {loading && (
-              <div
-                className="absolute inset-0 z-20 flex items-center justify-center backdrop-blur-sm"
-                style={{ background: "var(--overlay)" }}
-              >
-                <div
-                  className="rounded-xl border px-6 py-4 text-sm"
-                  style={{
-                    borderColor: "var(--border)",
-                    background: "var(--panel-elevated)",
-                    color: "var(--muted)",
-                  }}
-                >
-                  Loading Calgary Transit network…
-                </div>
-              </div>
-            )}
-
-            {splitView && activeScenarioId !== BASELINE_SCENARIO_ID ? (
-              <SplitView
-                baselineRoutes={baselineRoutes.length ? baselineRoutes : routes}
-                scenarioRoutes={routes}
-                diffFeatures={diffFeatures}
-                showDiffOverlay={showDiffOverlay}
-              />
-            ) : (
-              <TransitMap layers={singleMapLayers} flyTo={flyTo} />
-            )}
-
-            {showLive && (
-              <div
-                className="absolute bottom-4 left-4 z-10 flex items-center gap-2 rounded-lg border px-3 py-2 text-xs backdrop-blur-md"
-                style={{
-                  borderColor: "var(--border)",
-                  background: "var(--panel-overlay)",
-                  color: "var(--foreground)",
-                }}
-              >
-                <span className="font-mono text-sm font-semibold tabular-nums">{simTimeLabel}</span>
-                <span style={{ color: "var(--muted)" }}>
-                  {scheduleLoading ? "Loading schedule…" : `${scheduleVehicles.length} buses`}
-                </span>
-                <span style={{ color: "var(--muted-strong)" }}>3 min/s</span>
-                <button
-                  type="button"
-                  onClick={schedulePlaying ? pauseSchedule : playSchedule}
-                  className="rounded border px-2 py-0.5"
-                  style={{ borderColor: "var(--border)" }}
-                >
-                  {schedulePlaying ? "Pause" : "Play"}
-                </button>
-                <button
-                  type="button"
-                  onClick={resetSchedule}
-                  className="rounded border px-2 py-0.5"
-                  style={{ borderColor: "var(--border)" }}
-                >
-                  Reset
-                </button>
-              </div>
-            )}
-
-            {agentNotice && (
-              <div
-                className="absolute bottom-24 left-1/2 z-20 -translate-x-1/2 rounded-lg border px-4 py-2 text-sm shadow-lg backdrop-blur-md"
-                style={{
-                  borderColor: "rgba(200, 16, 46, 0.4)",
-                  background: "var(--toast-bg)",
-                  color: "var(--foreground)",
-                }}
-              >
-                {agentNotice}
-              </div>
-            )}
-
-            <div className="absolute right-4 top-4 z-10 w-64 space-y-3">
-              <ScenarioSwitcher />
-              <LayerControls />
+    <div
+      className="flex h-screen"
+      style={{ background: "var(--background)", color: "var(--foreground)" }}
+    >
+      <div className="relative min-w-0 flex-1">
+        {loading && (
+          <div
+            className="absolute inset-0 z-20 flex items-center justify-center backdrop-blur-sm"
+            style={{ background: "var(--overlay)" }}
+          >
+            <div
+              className="rounded-xl border px-6 py-4 text-sm"
+              style={{
+                borderColor: "var(--border)",
+                background: "var(--panel-elevated)",
+                color: "var(--muted)",
+              }}
+            >
+              Loading Calgary Transit network…
             </div>
           </div>
+        )}
 
-          <FrequencyPanel />
-        </div>
+        {agentSplit || scenarioSplit ? (
+          <SplitView
+            baselineRoutes={baselineForSplit}
+            scenarioRoutes={routes}
+            diffFeatures={diffFeatures}
+            showDiffOverlay={showDiffOverlay}
+          />
+        ) : (
+          <TransitMap layers={singleMapLayers} flyTo={flyTo} />
+        )}
+
+        <ControlSidebar />
+        <ChatDock />
       </div>
+
+      <AgentPanel />
     </div>
   );
 }

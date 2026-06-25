@@ -30,6 +30,16 @@ function isValidVehicle(v: Vehicle): boolean {
   return Number.isFinite(v.latitude) && Number.isFinite(v.longitude);
 }
 
+/** Stable draw order when multiple buses share the same coordinates. */
+const OVERLAY_LAYER_PARAMETERS = {
+  depthCompare: "always" as const,
+  depthWriteEnabled: false,
+};
+
+function sortByStableId<T extends { id: string }>(items: T[]): T[] {
+  return [...items].sort((a, b) => a.id.localeCompare(b.id));
+}
+
 export function createRouteLayer(
   routes: RouteFeature[],
   options?: {
@@ -99,7 +109,7 @@ export function createStopLayer(stops: StopFeature[], layerId = "stop-layer"): L
 }
 
 export function createVehicleLayer(vehicles: Vehicle[], layerId = "vehicle-layer"): Layer {
-  const data = vehicles.filter(isValidVehicle);
+  const data = sortByStableId(vehicles.filter(isValidVehicle));
   return new ScatterplotLayer({
     id: layerId,
     data,
@@ -110,6 +120,7 @@ export function createVehicleLayer(vehicles: Vehicle[], layerId = "vehicle-layer
     getPosition: (d) => [d.longitude, d.latitude],
     getFillColor: (d) => delayColor(d.delay_seconds),
     getRadius: (d) => (d.delay_seconds && d.delay_seconds > 120 ? 10 : 7),
+    parameters: OVERLAY_LAYER_PARAMETERS,
     updateTriggers: {
       getFillColor: vehicles.map((v) => v.delay_seconds).join(","),
       getRadius: vehicles.length,
@@ -228,8 +239,8 @@ export function createScheduledVehicleLayers(
   vehicles: SimVehicle[],
   layerId = "scheduled-vehicle"
 ): Layer[] {
-  const data = vehicles.filter(
-    (v) => Number.isFinite(v.latitude) && Number.isFinite(v.longitude)
+  const data = sortByStableId(
+    vehicles.filter((v) => Number.isFinite(v.latitude) && Number.isFinite(v.longitude))
   );
   if (!data.length) return [];
 
@@ -249,6 +260,7 @@ export function createScheduledVehicleLayers(
       getLineColor: (d) => routeColor(d.route_color, d.route_id),
       getLineWidth: 2,
       lineWidthUnits: "pixels",
+      parameters: OVERLAY_LAYER_PARAMETERS,
       updateTriggers: {
         getFillColor: data.length,
         getLineColor: data.length,
@@ -264,6 +276,7 @@ export function createScheduledVehicleLayers(
       getPosition: (d) => [d.longitude, d.latitude],
       getFillColor: (d) => routeColor(d.route_color, d.route_id),
       getRadius: 7,
+      parameters: OVERLAY_LAYER_PARAMETERS,
       updateTriggers: {
         getFillColor: data.length,
         getPosition: data.length,
@@ -273,7 +286,7 @@ export function createScheduledVehicleLayers(
 }
 
 export function createVehiclePulseLayer(vehicles: Vehicle[], layerId = "vehicle-pulse"): Layer {
-  const data = vehicles.filter(isValidVehicle);
+  const data = sortByStableId(vehicles.filter(isValidVehicle));
   return new ScatterplotLayer({
     id: layerId,
     data,
@@ -289,5 +302,6 @@ export function createVehiclePulseLayer(vehicles: Vehicle[], layerId = "vehicle-
     getLineColor: (d) => delayColor(d.delay_seconds),
     getLineWidth: 2,
     lineWidthUnits: "pixels",
+    parameters: OVERLAY_LAYER_PARAMETERS,
   });
 }

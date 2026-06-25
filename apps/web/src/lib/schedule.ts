@@ -26,7 +26,7 @@ export interface ScheduleBundle {
   timezone: string;
   routes: ScheduleRoute[];
   shape_ids: string[];
-  shapes: [number, number, number][];
+  shapes: [number, number, number][][];
   trips: ScheduleTrip[];
 }
 

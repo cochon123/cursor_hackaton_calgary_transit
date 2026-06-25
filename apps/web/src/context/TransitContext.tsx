@@ -66,12 +66,17 @@ interface TransitContextValue {
   pauseSchedule: () => void;
   playSchedule: () => void;
   resetSchedule: () => void;
+  speed: number;
+  setSpeed: (value: number) => void;
   frequency: FrequencyResponse | null;
   diff: ScenarioDiff | null;
   summary: NetworkSummary | null;
   highlightedRoute: string | null;
+  setHighlightedRoute: (value: string | null) => void;
   flyTo: { longitude: number; latitude: number; zoom: number } | null;
+  setFlyTo: (value: { longitude: number; latitude: number; zoom: number } | null) => void;
   agentNotice: string | null;
+  setAgentNotice: (value: string | null) => void;
   refreshLayers: (layers?: LayerName[]) => Promise<void>;
 }
 
@@ -88,11 +93,12 @@ export function TransitProvider({ children }: { children: ReactNode }) {
   const [splitView, setSplitView] = useState(false);
   const [showDiffOverlay, setShowDiffOverlay] = useState(true);
   const [frequencyHour, setFrequencyHour] = useState(7);
+  const [speed, setSpeed] = useState(1);
 
   const [routes, setRoutes] = useState<RouteFeature[]>([]);
   const [baselineRoutes, setBaselineRoutes] = useState<RouteFeature[]>([]);
   const [stops, setStops] = useState<StopFeature[]>([]);
-  const schedule = useScheduleSimulation(showLive);
+  const schedule = useScheduleSimulation(showLive, speed);
   const vehicles = useMemo<Vehicle[]>(
     () =>
       schedule.vehicles.map((v) => ({
@@ -292,12 +298,17 @@ export function TransitProvider({ children }: { children: ReactNode }) {
       pauseSchedule: schedule.pause,
       playSchedule: schedule.play,
       resetSchedule: schedule.reset,
+      speed,
+      setSpeed,
       frequency,
       diff,
       summary,
       highlightedRoute,
+      setHighlightedRoute,
       flyTo,
+      setFlyTo,
       agentNotice,
+      setAgentNotice,
       refreshLayers,
     }),
     [
@@ -325,6 +336,7 @@ export function TransitProvider({ children }: { children: ReactNode }) {
       schedule.pause,
       schedule.play,
       schedule.reset,
+      speed,
       frequency,
       diff,
       summary,

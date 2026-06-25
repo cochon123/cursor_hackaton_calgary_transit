@@ -25,7 +25,7 @@ export interface ScheduleSimulationState {
   reset: () => void;
 }
 
-export function useScheduleSimulation(enabled: boolean): ScheduleSimulationState {
+export function useScheduleSimulation(enabled: boolean, speed = 1): ScheduleSimulationState {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [simTimeSec, setSimTimeSec] = useState(DEFAULT_SIM_START_SEC);
@@ -36,6 +36,11 @@ export function useScheduleSimulation(enabled: boolean): ScheduleSimulationState
   const indexRef = useRef<ScheduleIndex | null>(null);
   const simTimeRef = useRef(DEFAULT_SIM_START_SEC);
   const playingRef = useRef(true);
+  const speedRef = useRef(speed);
+
+  useEffect(() => {
+    speedRef.current = speed;
+  }, [speed]);
 
   const updateVehicles = useCallback((t: number) => {
     const index = indexRef.current;
@@ -80,7 +85,8 @@ export function useScheduleSimulation(enabled: boolean): ScheduleSimulationState
     const tick = (now: number) => {
       if (playingRef.current) {
         const dt = (now - last) / 1000;
-        let next = simTimeRef.current + dt * SCHEDULE_SECONDS_PER_REAL_SECOND;
+        let next =
+          simTimeRef.current + dt * SCHEDULE_SECONDS_PER_REAL_SECOND * speedRef.current;
         if (next > SERVICE_END_SEC) {
           next = DEFAULT_SIM_START_SEC + (next - SERVICE_END_SEC);
           indexRef.current?.rewind();
