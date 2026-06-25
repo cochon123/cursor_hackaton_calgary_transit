@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import { CT_RED } from "@/lib/constants";
 import { useAgent } from "@/context/AgentContext";
+import { AgentPromptInput } from "@/components/agent/AgentPromptInput";
 import {
   AffectedMetricsCard,
   HeadlineCard,
@@ -166,6 +167,13 @@ export function AgentPanel() {
             <SummaryCard text={result.summary} />
           </div>
         )}
+      </div>
+
+      <div
+        className="shrink-0 border-t p-3"
+        style={{ borderColor: "var(--border)", background: "var(--panel)" }}
+      >
+        <AgentPromptInput variant="panel" disabled={phase === "running"} />
       </div>
     </aside>
   );

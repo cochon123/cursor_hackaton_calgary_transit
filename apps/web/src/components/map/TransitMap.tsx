@@ -16,6 +16,7 @@ interface TransitMapProps {
   layers: Layer[];
   className?: string;
   label?: string;
+  labelPosition?: "left" | "right";
   flyTo?: FlyTarget | null;
 }
 
@@ -78,6 +79,7 @@ export function TransitMap({
   layers,
   className = "",
   label,
+  labelPosition = "left",
   flyTo = null,
 }: TransitMapProps) {
   const { theme } = useTheme();
@@ -101,7 +103,9 @@ export function TransitMap({
     <div className={`relative h-full w-full overflow-hidden ${className}`}>
       {label && (
         <div
-          className="pointer-events-none absolute left-3 top-3 z-10 rounded-md px-3 py-1.5 text-xs font-semibold uppercase tracking-wider backdrop-blur-sm"
+          className={`pointer-events-none absolute top-3 z-10 rounded-md px-3 py-1.5 text-xs font-semibold uppercase tracking-wider backdrop-blur-sm ${
+            labelPosition === "right" ? "right-3" : "left-3"
+          }`}
           style={{
             background: "var(--map-label-bg)",
             color: "var(--foreground)",

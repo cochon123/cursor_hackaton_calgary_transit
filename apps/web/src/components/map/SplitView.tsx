@@ -44,7 +44,7 @@ export function SplitView({
 
   return (
     <div className="grid h-full w-full grid-cols-2 gap-1" style={{ background: "var(--background)" }}>
-      <TransitMap layers={baselineLayers} label="Baseline" />
+      <TransitMap layers={baselineLayers} label="Baseline" labelPosition="right" />
       <TransitMap layers={proposedLayers} label="Proposed" />
     </div>
   );

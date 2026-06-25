@@ -153,14 +153,16 @@ export function AgentProvider({ children }: { children: ReactNode }) {
       setSplitActive(false);
       setResult(null);
       setToolEvents([]);
-      setMessages([
-        { id: nextId(), role: "user", text: prompt },
+
+      const newTurn = [
+        { id: nextId(), role: "user" as const, text: prompt },
         {
           id: nextId(),
-          role: "assistant",
+          role: "assistant" as const,
           text: "On it — analyzing the network and optimizing for rider wait time. Watch the map.",
         },
-      ]);
+      ];
+      setMessages((prev) => (prev.length > 0 ? [...prev, ...newTurn] : newTurn));
 
       // Precompute the improved-corridor overlay from current routes.
       setMockDiffFeatures(synthesizeImprovedDiff(routes));
